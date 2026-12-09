@@ -1,176 +1,81 @@
-# Flutter Round Slider / Circular Slider
+# Romantic Project - Flutter Round Slider
 
-A Flutter package to create a Round Slider. It also supports you can create your own style. It will be useful for your awesome app. 
-
-More from [Romantic Developer](https://pub.dev/publishers/romanticdeveloper.com/packages)
+A round slider that you drag up and down along a ruler-style circle. The circle, the step lines and the glow are fully customizable.
 
 ![Demo](./demo.gif)
 
-### Example
+## Features
+
+- **Drag to change:** drag vertically and the ruler rotates; the value goes from `0` to `1`.
+- **Animated changes:** when your app sets a new `value`, the ruler rotates smoothly to it.
+- **Two alignments:** show the visible part of the circle on the left or on the right.
+- **Customizable:** radius, visible area, friction, border, step lines and glow gradient.
+
+## Usage samples
+
+The [example](https://pub.dev/packages/flutter_round_slider/example) shows two sliders sharing one value. The samples below cover options that the example does not show.
+
+**Change the style**
 
 ```dart
-import 'dart:math';
-
-import 'package:flutter/material.dart';
-import 'package:flutter_round_slider/flutter_round_slider.dart';
-
-void main() {
-  runApp(MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      home: HomePage(),
-    );
-  }
-}
-
-class HomePage extends StatefulWidget {
-  @override
-  _HomePageState createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  double value = 0;
-  final valueTween = Tween<double>(begin: -120, end: 120);
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: Text('Flutter Round Slider'),
-      ),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          ElevatedButton(
-              onPressed: () {
-                setState(() {
-                  value = Random.secure().nextDouble();
-                });
-              },
-              child: Text(
-                  'Random value (${valueTween.transform(value).toStringAsFixed(1)})')),
-          Row(
-            children: [
-              RoundSlider(
-                style: RoundSliderStyle(
-                  alignment: RoundSliderAlignment.left,
-                ),
-                value: value,
-                onChanged: (double value) {
-                  setState(() {
-                    this.value = value;
-                  });
-                },
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 14.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Temperature °F',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      '${valueTween.transform(value).round()}',
-                      style: TextStyle(
-                        fontSize: 64,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(right: 14.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Temperature °F',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      '${valueTween.transform(value).round()}',
-                      style: TextStyle(
-                        fontSize: 64,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              RoundSlider(
-                style: RoundSliderStyle(
-                  alignment: RoundSliderAlignment.right,
-                ),
-                value: value,
-                onChanged: (double value) {
-                  setState(() {
-                    this.value = value;
-                  });
-                },
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
+RoundSlider(
+  value: value,
+  onChanged: (v) => setState(() => value = v),
+  style: const RoundSliderStyle(
+    radius: 120,
+    visibleFactor: 0.5,
+    stepLineCount: 100,
+    borderColor: Colors.teal,
+    lineColor: Colors.tealAccent,
+    friction: 8,
+  ),
+)
 ```
 
-### Development environment
+**Use a faster animation**
+
+```dart
+RoundSlider(
+  value: value,
+  onChanged: (v) => setState(() => value = v),
+  animationDuration: const Duration(milliseconds: 500),
+)
+```
+
+## Customization
+
+`RoundSlider`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `value` | `double` | required | The current value, from `0` to `1`. |
+| `onChanged` | `ValueChanged<double>` | required | Called with the new value when a drag ends. Your app should store it and pass it back as `value`. |
+| `style` | `RoundSliderStyle` | `RoundSliderStyle()` | How the slider is drawn. |
+| `animationDuration` | `Duration` | `2000 ms` | The duration of the animation when `value` changes. |
+
+`RoundSliderStyle`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `radius` | `double` | `150.0` | Radius of the circle. The widget height is `radius * 2`. |
+| `visibleFactor` | `double` | `0.4` | Factor of the circle diameter that is visible, greater than `0` and up to `1`. |
+| `alignment` | `RoundSliderAlignment` | `right` | `left` or `right`. Which side of the circle is visible. |
+| `friction` | `double` | `5.0` | Friction of sliding. The larger it is, the harder to slide. |
+| `stepLineCount` | `int` | `150` | Number of lines around the circle. Must be a multiple of 5 and at least 10. |
+| `lineLengths` | `List<double>` | `[10, 14, 20]` | Line lengths. Lines at index % 10 == 0 use the third length, index % 5 == 0 the second, and the others the first. |
+| `lineColor` | `Color` | `Colors.white` | Color of the step lines. |
+| `lineStroke` | `double` | `1.0` | Stroke width of the step lines. |
+| `lineMargin` | `double` | `4.0` | Margin between the step lines and the border circle. |
+| `borderColor` | `Color` | `Colors.pinkAccent` | Color of the border circle. |
+| `borderStroke` | `double` | `3.0` | Stroke width of the border circle. |
+| `glowDistance` | `double` | `30.0` | How far the glow gradient spreads beyond the circle. |
+| `glowColorStops` | `List<Color>` | transparent / pink glow | Colors of the glow radial gradient. |
+| `glowStops` | `List<double>` | `[0, 0.01, 0.85, 1]` | Stops of the glow radial gradient. |
+
+## Development environment
 
 ```
-[✓] Flutter (Channel stable, 2.0.5, on macOS 11.2.3 20D91 darwin-x64, locale en-VN)
-    • Flutter version 2.0.5
-    • Framework revision adc687823a (11 days ago), 2021-04-16 09:40:20 -0700
-    • Engine revision b09f014e96
-    • Dart version 2.12.3
-
-[✓] Android toolchain - develop for Android devices (Android SDK version 30.0.3)
-    • Platform android-30, build-tools 30.0.3
-    • Java binary at: /Applications/Android Studio.app/Contents/jre/jdk/Contents/Home/bin/java
-    • Java version OpenJDK Runtime Environment (build 1.8.0_242-release-1644-b3-6915495)
-    • All Android licenses accepted.
-
-[✓] Xcode - develop for iOS and macOS
-    • Xcode at /Applications/Xcode_12.app/Contents/Developer
-    • Xcode 12.4, Build version 12D4e
-    • CocoaPods version 1.10.1
-
-[✓] Chrome - develop for the web
-    • Chrome at /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
-
-[✓] Android Studio (version 4.1)
-    • Android Studio at /Applications/Android Studio.app/Contents
-    • Flutter plugin can be installed from:
-      🔨 https://plugins.jetbrains.com/plugin/9212-flutter
-    • Dart plugin can be installed from:
-      🔨 https://plugins.jetbrains.com/plugin/6351-dart
-    • Java version OpenJDK Runtime Environment (build 1.8.0_242-release-1644-b3-6915495)
+Flutter 3.50.1 (channel stable), Dart 3.14.0
 ```
+
+Requires Flutter >= 3.47.0. This package uses [`material_ui`](https://pub.dev/packages/material_ui) instead of `package:flutter/material.dart`. If your app still imports `package:flutter/material.dart`, see the [migration guide](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui).
