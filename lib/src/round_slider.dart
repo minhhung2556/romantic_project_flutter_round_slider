@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:material_ui/material_ui.dart';
 
 import 'math.dart';
 
@@ -57,34 +58,31 @@ class RoundSliderStyle {
 
   /// Create a RoundSliderStyle, it has a default style already.
   const RoundSliderStyle({
-    this.glowColorStops: const [
+    this.glowColorStops = const [
       Colors.transparent,
       Colors.transparent,
-      const Color(0x30ff4b85),
+      Color(0x30ff4b85),
       Colors.transparent,
     ],
-    this.glowStops: const [
-      0.0,
-      0.01,
-      0.85,
-      1.0,
-    ],
-    this.alignment: RoundSliderAlignment.right,
-    this.visibleFactor: 0.4,
-    this.radius: 150.0,
-    this.friction: 5.0,
-    this.stepLineCount: 150,
-    this.borderColor: Colors.pinkAccent,
-    this.borderStroke: 3.0,
-    this.glowDistance: 30.0,
-    this.lineMargin: 4.0,
-    this.lineLengths: const <double>[10.0, 14.0, 20.0],
-    this.lineColor: Colors.white,
-    this.lineStroke: 1.0,
-  }) : assert(stepLineCount % 5 == 0 &&
-            stepLineCount >= 10 &&
-            visibleFactor <= 1 &&
-            visibleFactor > 0);
+    this.glowStops = const [0.0, 0.01, 0.85, 1.0],
+    this.alignment = RoundSliderAlignment.right,
+    this.visibleFactor = 0.4,
+    this.radius = 150.0,
+    this.friction = 5.0,
+    this.stepLineCount = 150,
+    this.borderColor = Colors.pinkAccent,
+    this.borderStroke = 3.0,
+    this.glowDistance = 30.0,
+    this.lineMargin = 4.0,
+    this.lineLengths = const <double>[10.0, 14.0, 20.0],
+    this.lineColor = Colors.white,
+    this.lineStroke = 1.0,
+  }) : assert(
+         stepLineCount % 5 == 0 &&
+             stepLineCount >= 10 &&
+             visibleFactor <= 1 &&
+             visibleFactor > 0,
+       );
 
   /// it is used to compare between styles.
   @override
@@ -97,33 +95,34 @@ class RoundSliderStyle {
           borderStroke == other.borderStroke &&
           glowDistance == other.glowDistance &&
           lineMargin == other.lineMargin &&
-          lineLengths == other.lineLengths &&
+          listEquals(lineLengths, other.lineLengths) &&
           lineColor == other.lineColor &&
           lineStroke == other.lineStroke &&
           friction == other.friction &&
           radius == other.radius &&
           visibleFactor == other.visibleFactor &&
           alignment == other.alignment &&
-          glowColorStops == other.glowColorStops &&
-          glowStops == other.glowStops;
+          listEquals(glowColorStops, other.glowColorStops) &&
+          listEquals(glowStops, other.glowStops);
 
   /// it is used to compare between styles.
   @override
-  int get hashCode =>
-      stepLineCount.hashCode ^
-      borderColor.hashCode ^
-      borderStroke.hashCode ^
-      glowDistance.hashCode ^
-      lineMargin.hashCode ^
-      lineLengths.hashCode ^
-      lineColor.hashCode ^
-      lineStroke.hashCode ^
-      friction.hashCode ^
-      radius.hashCode ^
-      visibleFactor.hashCode ^
-      alignment.hashCode ^
-      glowColorStops.hashCode ^
-      glowStops.hashCode;
+  int get hashCode => Object.hash(
+    stepLineCount,
+    borderColor,
+    borderStroke,
+    glowDistance,
+    lineMargin,
+    Object.hashAll(lineLengths),
+    lineColor,
+    lineStroke,
+    friction,
+    radius,
+    visibleFactor,
+    alignment,
+    Object.hashAll(glowColorStops),
+    Object.hashAll(glowStops),
+  );
 }
 
 /// A Round Slider that is drawn by [RoundSliderStyle].
@@ -132,7 +131,7 @@ class RoundSlider extends StatefulWidget {
   final double value;
 
   /// [onChanged] : callback whenever the [value] is changed.
-  final Function(double value) onChanged;
+  final ValueChanged<double> onChanged;
 
   /// [style] : defines how this RoundSlider shows.
   final RoundSliderStyle style;
@@ -142,16 +141,15 @@ class RoundSlider extends StatefulWidget {
 
   /// Create a RoundSlider.
   const RoundSlider({
-    Key? key,
-    this.style: const RoundSliderStyle(),
+    super.key,
+    this.style = const RoundSliderStyle(),
     required this.value,
     required this.onChanged,
-    this.animationDuration: const Duration(milliseconds: 2000),
-  })  : assert(value >= 0 && value <= 1),
-        super(key: key);
+    this.animationDuration = const Duration(milliseconds: 2000),
+  }) : assert(value >= 0 && value <= 1);
 
   @override
-  _RoundSliderState createState() => _RoundSliderState();
+  State<RoundSlider> createState() => _RoundSliderState();
 }
 
 class _RoundSliderState extends State<RoundSlider>
@@ -162,10 +160,11 @@ class _RoundSliderState extends State<RoundSlider>
 
   @override
   void initState() {
-    _controller =
-        AnimationController(vsync: this, duration: widget.animationDuration);
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.animationDuration,
+    );
     _controller.addListener(() {
-      if (_controller.isCompleted) {}
       setState(() {});
     });
 
@@ -204,7 +203,8 @@ class _RoundSliderState extends State<RoundSlider>
     var t = _controller.isAnimating
         ? _valueChangedTween.evaluate(
             CurveTween(curve: Curves.fastLinearToSlowEaseIn)
-                .animate(_controller))
+                .animate(_controller),
+          )
         : _valueT;
     var angle = _kAngleTween.transform(t);
     return GestureDetector(
@@ -213,7 +213,7 @@ class _RoundSliderState extends State<RoundSlider>
         setState(() {
           var factor =
               (widget.style.alignment == RoundSliderAlignment.right ? -1 : 1) *
-                  (e.delta.dy / (height * widget.style.friction));
+              (e.delta.dy / (height * widget.style.friction));
           _valueT = math.min(math.max(_valueT + factor, 0), 1);
         });
       },
@@ -223,10 +223,7 @@ class _RoundSliderState extends State<RoundSlider>
         });
       },
       child: CustomPaint(
-        painter: _RoundSliderPainter(
-          angle: angle,
-          style: widget.style,
-        ),
+        painter: _RoundSliderPainter(angle: angle, style: widget.style),
         size: Size(width, height),
       ),
     );
@@ -240,19 +237,16 @@ class _RoundSliderPainter extends CustomPainter {
   /// [style] : See [RoundSliderStyle]
   RoundSliderStyle style;
 
-  _RoundSliderPainter({
-    this.angle: 0.0,
-    required this.style,
-  });
+  _RoundSliderPainter({this.angle = 0.0, required this.style});
 
   @override
   void paint(Canvas canvas, Size size) {
     var highlightBrush = Paint()
-          ..color = style.borderColor
-          ..strokeWidth = style.borderStroke
-          ..style = PaintingStyle.stroke
-        //
-        ;
+      ..color = style.borderColor
+      ..strokeWidth = style.borderStroke
+      ..style = PaintingStyle.stroke
+    //
+    ;
     var radius = style.radius;
     // var diameter = radius * 2;
 
@@ -268,7 +262,6 @@ class _RoundSliderPainter extends CustomPainter {
         circleCenter = Offset(-(radius - size.width), size.height * 0.5);
         break;
       case RoundSliderAlignment.right:
-      default:
         circleCenter = Offset(radius, size.height * 0.5);
         break;
     }
@@ -280,7 +273,7 @@ class _RoundSliderPainter extends CustomPainter {
     var da = sweepAngle / style.stepLineCount;
     var brushes = [
       Paint()
-        ..color = style.lineColor.withOpacity(0.6)
+        ..color = style.lineColor.withValues(alpha: 0.6)
         ..strokeWidth = style.lineStroke
         ..style = PaintingStyle.stroke,
       Paint()
@@ -293,22 +286,27 @@ class _RoundSliderPainter extends CustomPainter {
         ..style = PaintingStyle.stroke,
     ];
     var p0 = circleCenter.translate(
-        radius - style.borderStroke - style.lineMargin, 0);
+      radius - style.borderStroke - style.lineMargin,
+      0,
+    );
     var p00 = circleCenter.translate(
-        radius - style.borderStroke - style.lineMargin - style.lineLengths[0],
-        0);
+      radius - style.borderStroke - style.lineMargin - style.lineLengths[0],
+      0,
+    );
     var p01 = circleCenter.translate(
-        radius - style.borderStroke - style.lineMargin - style.lineLengths[1],
-        0);
+      radius - style.borderStroke - style.lineMargin - style.lineLengths[1],
+      0,
+    );
     var p02 = circleCenter.translate(
-        radius - style.borderStroke - style.lineMargin - style.lineLengths[2],
-        0);
+      radius - style.borderStroke - style.lineMargin - style.lineLengths[2],
+      0,
+    );
 
     Offset p2;
     for (var i = 0; i <= style.stepLineCount; ++i) {
       var rotations = startAngle + i * da;
       var p1 = rotate(p0, circleCenter, startAngle + i * da);
-      var brush;
+      Paint brush;
       if (i % 10 == 0) {
         p2 = rotate(p02, circleCenter, rotations);
         brush = brushes[2];
@@ -323,16 +321,21 @@ class _RoundSliderPainter extends CustomPainter {
     }
 
     canvas.drawPath(
-        Path()
-          ..addOval(Rect.fromCircle(
-              center: circleCenter, radius: radius + style.glowDistance)),
-        Paint()
-          ..style = PaintingStyle.fill
-          ..shader = ui.Gradient.radial(
-              circleCenter,
-              radius + style.glowDistance,
-              style.glowColorStops,
-              style.glowStops));
+      Path()..addOval(
+        Rect.fromCircle(
+          center: circleCenter,
+          radius: radius + style.glowDistance,
+        ),
+      ),
+      Paint()
+        ..style = PaintingStyle.fill
+        ..shader = ui.Gradient.radial(
+          circleCenter,
+          radius + style.glowDistance,
+          style.glowColorStops,
+          style.glowStops,
+        ),
+    );
 
     canvas.restore();
   }
